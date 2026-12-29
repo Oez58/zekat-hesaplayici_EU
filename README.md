@@ -41,7 +41,7 @@
 | 📈 Hisse & Yatırım · Aktien & Investitionen | Hisse, Fon/ETF, Kripto |
 | 🏪 Ticari Varlıklar · Geschäftsvermögen | Stok, Alacaklar, Kasa |
 | 🔴 Borçlar · Schulden | Otomatik düşülür · Automatisch abgezogen |
-| ⚙️ Nisap Standardı | Altın (87.48g) veya Gümüş (612.36g) |
+| ⚙️ Nisap Standardı | Seçilebilir · Wählbar: Altın 87.48g / 81g, Gümüş 612.36g / 561g |
 | 📡 Canlı Fiyat · Live-Preis | Otomatik güncelleme · Automatische Aktualisierung |
 
 ---
@@ -64,8 +64,8 @@ Zekat                       =  Net Servet × %2.5  (Nisap aşıldığında · we
 ```
 
 **Nisap:**
-- **Altın Nisabı:** 87.48g saf altın değeri · Wert von 87.48g Feingold
-- **Gümüş Nisabı:** 612.36g gümüş değeri · Wert von 612.36g Silber
+- **Altın Nisabı:** 87.48g veya 81g saf altın değeri · Wert von 87.48g oder 81g Feingold
+- **Gümüş Nisabı:** 612.36g veya 561g gümüş değeri · Wert von 612.36g oder 561g Silber
 
 **Türk altınları · Türkische Goldmünzen (22 ayar):** `Adet × Brüt gram × 22/24 × EUR/gram`
 
@@ -118,6 +118,10 @@ Kaynak · Quelle: [T.C. Hazine ve Maliye Bakanlığı](https://ms.hmb.gov.tr/upl
 ---
 
 ## 📋 Sürüm Geçmişi · Versionsverlauf
+
+### v1.3.0 · 2026-12-29
+- **Neu:** Nisap-Menge wählbar: Gold 87.48g oder 81g, Silber 612.36g oder 561g. Standard bleibt Gold 87.48g.
+- Google-Sheets-Version (v6) mit denselben Münzwerten und derselben Nisap-Auswahl.
 
 ### v1.2.0 · 2026-12-29
 - **Fix (Berechnung):** Münzen sind 22 Ayar, wurden aber mit dem Bruttogewicht als Feingold gerechnet (rund 9 % zu hoch). Jetzt Bruttogewicht × 22/24.

@@ -9,7 +9,7 @@ Diese Doku beschreibt die technische Funktionsweise für Debugging, Fehleranalys
 ## 1. Aufbau
 
 ```
-index.html (App, ~827 Zeilen)
+index.html (App, ~833 Zeilen)
 ├── HTML  → Eingabefelder, Karten, Layout
 ├── CSS   → Dark Theme, Responsive Design
 └── JS    → API-Aufrufe + Berechnungslogik
@@ -72,7 +72,8 @@ net  = max(0, brut - schulden)
 
 **Nisap-Prüfung:**
 ```
-nisap = (typ == "gold") ? 87.48 × goldEurG : 612.36 × silverEurG
+NISAP = gold 87.48 | gold81 81 | silver 612.36 | silver561 561   (Gramm)
+nisap = gramm × (Gold ? goldEurG : silverEurG)
 farz  = (net >= nisap)          // ohne Kurs: Abbruch, Anzeige "Fiyat yok"
 zekat = farz ? net × 0.025 : 0
 ```
@@ -92,7 +93,7 @@ Schnellreferenz für Debugging oder neue Felder:
 | Investition | `stocks`, `funds`, `crypto`, `invest` |
 | Geschäft | `biz1`, `biz2`, `biz3` |
 | Schulden | `debt1`, `debt2`, `debt3`, `debt4` |
-| Nisap-Auswahl | `nisapSelect` (`gold` / `silver`) |
+| Nisap-Auswahl | `nisapSelect` (`gold` / `gold81` / `silver` / `silver561`) |
 | Status-Anzeige | `statusDot`, `lastUpdate`, `goldGramDisplay`, `silverGramDisplay`, `eurUsdDisplay` |
 | Buttons | `refreshBtn` (→ `fetchPrices()`), Reset-Button (→ `resetAll()`) |
 
@@ -105,7 +106,6 @@ Schnellreferenz für Debugging oder neue Felder:
 | 1 | Kein Offline-Modus | Ohne Internet keine Preise, keine Berechnung |
 | 2 | Nur EUR | Keine andere Währung möglich |
 | 3 | Kein Rate-Limit-Feedback | Wenn gold-api.com drosselt → nur "Bağlantı hatası" |
-| 4 | Nisap-Werte fest | 87.48g / 612.36g. Andere Quellen nennen rund 81g / 561g |
 
 ---
 
@@ -113,6 +113,7 @@ Schnellreferenz für Debugging oder neue Felder:
 
 | Version | Datum | Änderung Doku |
 |---|---|---|
+| 1.3.0 | 2026-12-29 | Wählbare Nisap-Mengen |
 | 1.2.0 | 2026-12-29 | Münzformel, API-Parameter, localStorage, PWA-Dateien, Schwachstellen aktualisiert |
 | 1.1.0 | 2026-07-05 | Frankfurter-Endpoint `.app`→`.dev` korrigiert nach Domain-Wechsel |
 | 1.0.0 | initial | Erstellung der Doku |

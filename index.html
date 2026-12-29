@@ -474,8 +474,10 @@
         <span class="input-note" id="nisapNote">Hesaplanıyor…</span>
       </div>
       <select class="nisap-select" id="nisapSelect" onchange="calculate()">
-        <option value="gold">Altın Nisabı (87.48g)</option>
-        <option value="silver">Gümüş Nisabı (612.36g)</option>
+        <option value="gold">Altın 87.48g</option>
+        <option value="gold81">Altın 81g</option>
+        <option value="silver">Gümüş 612.36g</option>
+        <option value="silver561">Gümüş 561g</option>
       </select>
     </div>
   </div>
@@ -613,7 +615,7 @@
   <div class="footer">
     Zekat Hesaplayıcı · Canlı fiyat: api.gold-api.com + frankfurter.dev<br>
     Bu araç yönlendirme amaçlıdır, dini fetva yerine geçmez.<br>
-    Girişler yalnızca bu cihazda saklanır · v1.2.0
+    Girişler yalnızca bu cihazda saklanır · v1.3.0
   </div>
 
 </div>
@@ -631,6 +633,11 @@ const COIN_GRAMS = {
   ceyrek: 1.754, yarim: 3.508, tam: 7.016,
   cumhuriyet: 7.216, ata: 7.216, resat: 7.216, hamit: 7.216,
   ikibucuk: 17.54, besli: 35.08, gremse: 17.54
+};
+// Seçilebilir nisap miktarları (gram)
+const NISAP = {
+  gold:   {gram: 87.48,  metal: 'gold'},   gold81:    {gram: 81,  metal: 'gold'},
+  silver: {gram: 612.36, metal: 'silver'}, silver561: {gram: 561, metal: 'silver'}
 };
 const STORE_KEY = 'zekat-inputs';
 
@@ -741,11 +748,10 @@ function calculate() {
   document.getElementById('resNet').textContent  = fmt(net);
 
   // Nisap
-  const nisapType = document.getElementById('nisapSelect').value;
-  const nisapVal  = nisapType === 'gold' ? 87.48 * g : 612.36 * s;
-  const nisapLbl  = nisapType === 'gold'
-    ? '87.48g × ' + g.toFixed(2) + ' €/g = ' + fmt(nisapVal)
-    : '612.36g × ' + s.toFixed(4) + ' €/g = ' + fmt(nisapVal);
+  const nisap    = NISAP[document.getElementById('nisapSelect').value] || NISAP.gold;
+  const isGold   = nisap.metal === 'gold';
+  const nisapVal = nisap.gram * (isGold ? g : s);
+  const nisapLbl = nisap.gram + 'g × ' + (isGold ? g.toFixed(2) : s.toFixed(4)) + ' €/g = ' + fmt(nisapVal);
 
   document.getElementById('resNisap').textContent = nisapLbl;
   document.getElementById('nisapNote').textContent = 'Eşik: ' + fmt(nisapVal);
