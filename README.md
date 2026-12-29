@@ -67,6 +67,19 @@ Zekat                       =  Net Servet × %2.5  (Nisap aşıldığında · we
 - **Altın Nisabı:** 87.48g saf altın değeri · Wert von 87.48g Feingold
 - **Gümüş Nisabı:** 612.36g gümüş değeri · Wert von 612.36g Silber
 
+**Türk altınları · Türkische Goldmünzen (22 ayar):** `Adet × Brüt gram × 22/24 × EUR/gram`
+
+| Altın · Münze | Brüt · Brutto | Saf altın · Feingold |
+|---|---|---|
+| Çeyrek | 1.754g | 1.608g |
+| Yarım | 3.508g | 3.216g |
+| Tam | 7.016g | 6.431g |
+| Cumhuriyet / Ata / Reşat / Hamit | 7.216g | 6.615g |
+| İkibuçuk / Gremse | 17.54g | 16.078g |
+| Beşli | 35.08g | 32.157g |
+
+Kaynak · Quelle: [T.C. Hazine ve Maliye Bakanlığı](https://ms.hmb.gov.tr/uploads/sites/7/2026/08/Sorularla_Cumhuriyet_Altini-c412193a82fc0317.pdf) (Hamit ve Gremse hariç · außer Hamit und Gremse: piyasa değeri · marktüblicher Wert)
+
 ---
 
 ## 📊 Google Sheets Versiyonu · Version
@@ -105,6 +118,15 @@ Zekat                       =  Net Servet × %2.5  (Nisap aşıldığında · we
 ---
 
 ## 📋 Sürüm Geçmişi · Versionsverlauf
+
+### v1.2.0 · 2026-12-29
+- **Fix (Berechnung):** Münzen sind 22 Ayar, wurden aber mit dem Bruttogewicht als Feingold gerechnet (rund 9 % zu hoch). Jetzt Bruttogewicht × 22/24.
+- **Fix (Berechnung):** Gremse war mit 1g hinterlegt. Korrekt sind 17.54g brutto (2,5 Tam).
+- **Fix:** Ohne Kursdaten zeigte die App "Zekat Gerekmez". Jetzt erscheint "Fiyat yok" statt eines falschen Ergebnisses.
+- **Fix:** `manifest.json` und Icons fehlten im Repository (404). Die App hat jetzt ein eigenes Icon.
+- **Neu:** Eingaben bleiben nach dem Neuladen erhalten (nur lokal auf dem Gerät). "Sıfırla" löscht sie.
+- **Neu:** Kurse werden aktualisiert, wenn die App nach über 60 Minuten wieder geöffnet wird.
+- Frankfurter-Parameter auf die dokumentierte Form `base`/`symbols` umgestellt, API-Antworten werden geprüft, negative Eingaben zählen als 0, Zoomen ist erlaubt.
 
 ### v1.1.0 · 2026-07-05
 - **Fix:** Frankfurter API Domain-Wechsel `.app` → `.dev` behoben. Die alte Domain leitet per 301 weiter, was den Browser-`fetch()` blockiert und die Preisaktualisierung komplett stoppte.

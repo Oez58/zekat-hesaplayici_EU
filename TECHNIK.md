@@ -9,15 +9,16 @@ Diese Doku beschreibt die technische Funktionsweise für Debugging, Fehleranalys
 ## 1. Aufbau
 
 ```
-index.html (einzelne Datei, ~771 Zeilen)
+index.html (App, ~827 Zeilen)
 ├── HTML  → Eingabefelder, Karten, Layout
 ├── CSS   → Dark Theme, Responsive Design
 └── JS    → API-Aufrufe + Berechnungslogik
+manifest.json, icon-192.png, icon-512.png → PWA-Installation
 ```
 
 - **Kein Framework, kein Build-Prozess, keine Abhängigkeiten**
 - **Hosting:** GitHub Pages (statisch)
-- **Kein localStorage:** Eingaben gehen beim Neuladen verloren
+- **localStorage:** Eingaben liegen unter `zekat-inputs`, nur auf dem Gerät. Kurse werden nicht gespeichert
 
 ---
 
@@ -27,13 +28,15 @@ index.html (einzelne Datei, ~771 Zeilen)
 |---|---|---|
 | Gold USD/Ons | `https://api.gold-api.com/price/XAU` | `{ "price": 4176.10 }` |
 | Silber USD/Ons | `https://api.gold-api.com/price/XAG` | `{ "price": 62.51 }` |
-| EUR/USD-Kurs | `https://api.frankfurter.dev/v1/latest?from=USD&to=EUR` | `{ "rates": { "EUR": 0.8735 } }` |
+| EUR/USD-Kurs | `https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR` | `{ "rates": { "EUR": 0.8735 } }` |
 
 **Wichtige Details:**
 - Frankfurter liefert USD→EUR (z. B. 0.87). Code rechnet mit `1 / rate` auf EUR→USD um.
 - Alle drei Calls laufen parallel via `Promise.all`.
-- Schlägt ein Call fehl, schlägt alles fehl → Status-Dot wird rot, "Bağlantı hatası".
-- Auto-Refresh alle 60 Minuten via `setInterval`.
+- Schlägt ein Call fehl, schlägt alles fehl → Status-Dot wird rot, "Bağlantı hatası". Gab es vorher Kurse, wird mit diesen weitergerechnet und ihre Uhrzeit angezeigt.
+- HTTP-Status und Werte (> 0) werden geprüft.
+- Frankfurter v1 gilt als veraltet, läuft laut Anbieter aber weiter. Nachfolger ist v2.
+- Auto-Refresh alle 60 Minuten via `setInterval`, zusätzlich beim Zurückkehren in die App (`visibilitychange`).
 
 ---
 
@@ -52,12 +55,14 @@ silverEurG = silverUSD / eurUsd / 31.1035
 ayar = (a24×1 + a22×(22/24) + a18×(18/24) + a14×(14/24)) × goldEurG
 ```
 
-**Türkische Münzen (Stück-Eingabe → Reingold-Gewicht):**
+**Türkische Münzen (Stück-Eingabe, Bruttogewicht, alle 22 Ayar):**
 ```
-coins = (ceyrek×1.75 + yarim×3.5 + tam×7 +
-        cumhuriyet×7.216 + ata×7.216 + resat×7.216 + hamit×7.216 +
-        ikibucuk×17.54 + besli×35.08 + gremse×1) × goldEurG
+COIN_GRAMS = ceyrek 1.754 | yarim 3.508 | tam 7.016 |
+             cumhuriyet, ata, resat, hamit 7.216 |
+             ikibucuk 17.54 | besli 35.08 | gremse 17.54
+coins = Σ(Stück × COIN_GRAMS) × (22/24) × goldEurG
 ```
+*İkibuçuk und Beşli sind Ziynet-Gewichte. Die Sikke-Varianten (Ata) wiegen 18.04g und 36.08g.*
 
 **Gesamtvermögen:**
 ```
@@ -68,7 +73,7 @@ net  = max(0, brut - schulden)
 **Nisap-Prüfung:**
 ```
 nisap = (typ == "gold") ? 87.48 × goldEurG : 612.36 × silverEurG
-farz  = (net >= nisap && nisap > 0)
+farz  = (net >= nisap)          // ohne Kurs: Abbruch, Anzeige "Fiyat yok"
 zekat = farz ? net × 0.025 : 0
 ```
 
@@ -97,11 +102,10 @@ Schnellreferenz für Debugging oder neue Felder:
 
 | # | Schwachstelle | Auswirkung |
 |---|---|---|
-| 1 | Kein localStorage | Eingaben verloren bei F5 / App-Neustart |
-| 2 | Kein Offline-Modus | Ohne Internet keine Preise, keine Berechnung |
-| 3 | Minimale Eingabevalidierung | Negativwerte über HTML `min="0"` blockiert, aber keine JS-Prüfung |
-| 4 | Nur EUR | Keine andere Währung möglich |
-| 5 | Kein Rate-Limit-Feedback | Wenn gold-api.com drosselt → stilles "Bağlantı hatası" |
+| 1 | Kein Offline-Modus | Ohne Internet keine Preise, keine Berechnung |
+| 2 | Nur EUR | Keine andere Währung möglich |
+| 3 | Kein Rate-Limit-Feedback | Wenn gold-api.com drosselt → nur "Bağlantı hatası" |
+| 4 | Nisap-Werte fest | 87.48g / 612.36g. Andere Quellen nennen rund 81g / 561g |
 
 ---
 
@@ -109,6 +113,7 @@ Schnellreferenz für Debugging oder neue Felder:
 
 | Version | Datum | Änderung Doku |
 |---|---|---|
+| 1.2.0 | 2026-12-29 | Münzformel, API-Parameter, localStorage, PWA-Dateien, Schwachstellen aktualisiert |
 | 1.1.0 | 2026-07-05 | Frankfurter-Endpoint `.app`→`.dev` korrigiert nach Domain-Wechsel |
 | 1.0.0 | initial | Erstellung der Doku |
 
@@ -123,6 +128,7 @@ Wenn Code geändert wird, diese Doku **mit** aktualisieren:
 - Neue Formel oder Logik? → Abschnitt 3 aktualisieren
 - Neue HTML-ID hinzugefügt? → Abschnitt 4 ergänzen
 - Neue Schwachstelle entdeckt? → Abschnitt 5 ergänzen
+- Neue App-Version? → README-Versionsverlauf **und** Versionsnummer im Footer von `index.html`
 - Bei jeder Doku-Änderung → Abschnitt 6 mit Version + Datum ergänzen
 
 **Faustregel:** Doku und Code müssen immer denselben Stand haben. Veraltete Doku ist schlimmer als keine.
